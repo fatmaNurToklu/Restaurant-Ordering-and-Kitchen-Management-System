@@ -233,8 +233,8 @@ classDiagram
     KitchenConsole --> CommandInvoker
     KitchenConsole o-- "*" Order : activeOrders
     KitchenConsole ..> StartNextOrderCommand
-    Main ..> CustomerConsole : creates (planned)
-    Main ..> KitchenConsole : creates (planned)
+    Main --> CustomerConsole : creates
+    Main --> KitchenConsole : creates
 ```
 
 ## Notes
@@ -242,8 +242,6 @@ classDiagram
 - Private helper methods are omitted. Fields, constructors, and public, protected, and package-private members are shown.
 - The three transition methods of `OrderState` are `default` methods that return `INVALID_STATE`. Each concrete state overrides only the transition it allows.
 - `getName()` and `getPrice()` in `AddOnDecorator` are `final`, so every add-on combines names and prices the same way.
-- The `Main` relationships are marked *planned*: `Main` still only prints the title. Update them when `Main` is connected to both consoles (B06).
-
 - `OrderState` and the four concrete state classes are package-private. Code outside the `order` package sees only `OrderStatus` and `TransitionResult`.
 - `Order.transitionTo()` is package-private (`~`), so only state objects can change an order's state.
 - `Main` creates one `Scanner`, one `KitchenQueue`, and one `CommandInvoker` and passes them to both consoles, as agreed in B01. It reuses the same `KitchenConsole` instance so active orders remain available after returning to the main menu.
