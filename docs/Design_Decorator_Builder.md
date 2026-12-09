@@ -1,7 +1,7 @@
 # Design Document — Decorator and Builder
 
 **CSE351 · Restaurant Ordering and Kitchen Management System**
-**Author of this section:** Yaren (B02, B03)
+**Author of this section:** Yaren (B02, B03, customer console in B06)
 
 This section covers the two patterns that handle the customer side of the system: customizing menu items with add-ons (Decorator) and grouping selected items into an order (Builder). The sequence diagrams are in [Decorator_Builder_Sequence_Diagrams.md](Decorator_Builder_Sequence_Diagrams.md).
 
@@ -13,10 +13,10 @@ This section covers the two patterns that handle the customer side of the system
 | | | ConcreteComponent | `BaseMenuItem` (Burger, Pizza, Pasta in `Menu`) |
 | | | Decorator | `AddOnDecorator` |
 | | | ConcreteDecorator | `CheeseDecorator`, `SauceDecorator` (configured with a `SauceType`: Ketchup, Mayonnaise, BBQ, Garlic) |
-| | | Client | Customer console |
+| | | Client | `CustomerConsole` |
 | Builder (creational) | An order is assembled step by step from a variable number of items. Creation must reject empty orders and produce an immutable result. | Builder | `OrderBuilder` |
 | | | Product | `Order` |
-| | | Director / Client | Customer console |
+| | | Director / Client | `CustomerConsole` |
 
 ## 1. Decorator
 
@@ -83,7 +83,7 @@ Order order = new OrderBuilder()
 
 ### Simplified form of the pattern
 
-The GoF Builder uses an abstract Builder, one or more ConcreteBuilders, and a Director. This system has only one kind of product, an order, which is always built the same way. A single concrete `OrderBuilder` with a fluent interface is therefore sufficient. The customer console acts as the Director: it decides which items to add, based on the user's input, and when to call `build()`. If different kinds of orders were needed later, such as takeaway orders or table orders with different validation, a `Builder` interface could be extracted without changing the console's code.
+The GoF Builder uses an abstract Builder, one or more ConcreteBuilders, and a Director. This system has only one kind of product, an order, which is always built the same way. A single concrete `OrderBuilder` with a fluent interface is therefore sufficient. `CustomerConsole` acts as the Director: it decides which items to add, based on the user's input, and when to call `build()`. After a successful submission it creates a new `OrderBuilder` for the next order. If different kinds of orders were needed later, such as takeaway orders or table orders with different validation, a `Builder` interface could be extracted without changing the console's code.
 
 ### Alternatives considered
 
@@ -102,20 +102,25 @@ The GoF Builder uses an abstract Builder, one or more ConcreteBuilders, and a Di
 
 The Decorator produces the customized `MenuItem` objects, and the Builder collects them into an `Order`. The builder depends only on the `MenuItem` interface, so it accepts plain and decorated items alike. The resulting order is then submitted to the kitchen through `SubmitOrderCommand` (Command pattern). Its lifecycle is managed by the State pattern.
 
-## 4. Testing
+## 4. Customer Console
+
+`CustomerConsole` connects the two patterns to the kitchen. The customer chooses a base item from `Menu`, then adds cheese or any sauce as many times as wanted; each choice wraps the item in another decorator, and the current name and price are shown after each step. The finished item is passed to `OrderBuilder.addItem()`. On **Submit order**, the console calls `build()`. If it throws `IllegalStateException`, the console shows “Add at least one item before submitting the order.” and returns to item selection. Otherwise it runs `invoker.run(new SubmitOrderCommand(kitchenQueue, order))` and shows the order total. Selecting **Back** returns to the main menu and keeps an unsubmitted order.
+
+## 5. Testing
 
 | Test class | What it verifies |
 |---|---|
 | `AddOnDecoratorTest` | Cheese and sauce on the same item; several sauces on one item; every sauce type adds its own price; the name lists both add-ons; the price is the base price plus both add-ons; the wrapped item is unchanged; invalid input is rejected |
+| `CustomerConsoleTest` | The full customer flow with scripted input: an item with add-ons plus a plain item becomes one submitted order; empty orders are not submitted; a new order starts after each submission; orders are queued in submission order; invalid input is ignored |
 | `OrderBuilderTest` | Multiple items in one order; the new order starts in `Placed`; `addItem` returns the same builder; empty and null input is rejected; later selections do not change a built order |
 
 Run with `./mvnw test`.
 
-## 5. AI Tool Usage (this section)
+## 6. AI Tool Usage (this section)
 
 Claude (Anthropic) was used through Claude Code to help:
 
-- implement the Decorator and Builder classes and their unit tests, following the team's B01 interface agreement;
+- implement the Decorator and Builder classes, the customer console, and their unit tests, following the team's B01 interface agreement;
 - draft the sequence diagrams and this document section.
 
 All code and text were reviewed and can be explained by the author.
