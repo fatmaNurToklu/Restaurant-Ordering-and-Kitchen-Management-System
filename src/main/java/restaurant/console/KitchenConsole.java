@@ -8,11 +8,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+/**
+ * Kitchen side of the console. Starts the next order through
+ * {@link StartNextOrderCommand} (Command) and lets staff mark active orders
+ * ready and deliver them. Each order's state decides whether an action is
+ * allowed (State).
+ */
 public class KitchenConsole {
 
     private final Scanner scanner;
     private final KitchenQueue kitchenQueue;
     private final CommandInvoker invoker;
+    // Orders that have been started and not yet delivered.
     private final List<Order> activeOrders = new ArrayList<>();
 
     public KitchenConsole(Scanner scanner,
@@ -24,6 +31,7 @@ public class KitchenConsole {
         this.invoker = invoker;
     }
 
+    /** Shows the kitchen menu until the user selects Back. Active orders are kept. */
     public void run() {
         while (true) {
             System.out.println("\n===== KITCHEN MENU =====");
@@ -92,6 +100,7 @@ public class KitchenConsole {
         }
     }
 
+    /** Asks the user to pick an active order. Returns null if there is none or the input is invalid. */
     private Order selectOrder() {
         showActiveOrders();
 
@@ -141,6 +150,7 @@ public class KitchenConsole {
             return;
         }
 
+        // A delivered order no longer needs kitchen actions.
         if (order.deliver() == TransitionResult.SUCCESS) {
             activeOrders.remove(order);
             System.out.println("Order Delivered.");
