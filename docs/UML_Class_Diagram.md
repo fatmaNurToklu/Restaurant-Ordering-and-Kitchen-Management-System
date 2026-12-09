@@ -233,8 +233,8 @@ classDiagram
     KitchenConsole --> CommandInvoker
     KitchenConsole o-- "*" Order : activeOrders
     KitchenConsole ..> StartNextOrderCommand
-    Main --> CustomerConsole : creates
-    Main --> KitchenConsole : creates
+    Main ..> CustomerConsole : creates
+    Main ..> KitchenConsole : creates
 ```
 
 ## Notes
