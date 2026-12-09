@@ -3,6 +3,10 @@ package restaurant.kitchen;
 import restaurant.order.Order;
 import java.util.Optional;
 
+/**
+ * The outcome of a command. Only a successful {@link StartNextOrderCommand}
+ * carries the order it started.
+ */
 public class CommandResult {
 
     private final CommandStatus status;
@@ -17,6 +21,7 @@ public class CommandResult {
         return status;
     }
 
+    /** Returns the started order, or an empty Optional when the result carries no order. */
     public Optional<Order> startedOrder() {
         return Optional.ofNullable(startedOrder);
     }
